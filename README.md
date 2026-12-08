@@ -1,6 +1,8 @@
 # draftreview.nvim
 
-A Neovim plugin for reviewing drafts, with a Rust CLI in `cli/`.
+A Neovim plugin for reviewing code, or any other text, and sending the review to GitHub or to AI agents.
+
+The core is `draftreview`, a Rust CLI in `cli/` that stores the reviews and submits them. Neovim is one interface to it: agents and other programs can use the CLI directly.
 
 ## Prerequisites
 
