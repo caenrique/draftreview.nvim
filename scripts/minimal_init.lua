@@ -25,4 +25,10 @@ end
 vim.opt.rtp:prepend(mini_path)
 vim.opt.rtp:prepend(root)
 
+-- CI points the plugin tests at a released CLI through this variable.
+local binary = os.getenv("DRAFTREVIEW_TEST_BINARY")
+if binary and binary ~= "" then
+  vim.g.draftreview_binary = binary
+end
+
 require("mini.test").setup()
