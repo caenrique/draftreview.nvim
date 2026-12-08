@@ -1,0 +1,5 @@
+# The Rust toolchain for cli/. rustup reads this file from cli/ too.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
