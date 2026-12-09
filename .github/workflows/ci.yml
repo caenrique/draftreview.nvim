@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: ['**']
   pull_request:
 
 permissions:
@@ -116,34 +117,40 @@ jobs:
           tag=$(sed -nE 's/^local MINI_TAG = "([^"]+)"$/\1/p' scripts/minimal_init.lua)
           [ -n "$tag" ] || { echo "no MINI_TAG in scripts/minimal_init.lua" >&2; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Cache the cargo build
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            cli/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('cli/Cargo.lock', 'rust-toolchain.toml') }}
       - name: Cache mini.nvim
         uses: actions/cache@v6.1.0
         with:
           path: deps/mini.nvim
           key: mini-nvim-${{ steps.mini.outputs.tag }}
-      - name: Test against the released CLIs
+      - name: Test against the released CLIs and the checkout's build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           releases="$RUNNER_TEMP/cli-releases"
           mkdir -p "$releases"
-          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 \
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 1000 \
             --json tagName --jq '.[].tagName | select(startswith("cli-v"))' > "$RUNNER_TEMP/cli-tags"
           for tag in $(cat "$RUNNER_TEMP/cli-tags"); do
             mkdir -p "$releases/$tag"
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern manifest.json --dir "$releases/$tag"
           done
           scripts/select-cli-releases.sh "$PLUGIN_PROTOCOL_MAJORS" "$releases" > "$RUNNER_TEMP/selected"
-          if [ ! -s "$RUNNER_TEMP/selected" ]; then
-            # No release supports the plugin yet, so test the checkout's own build.
-            just build
-            DRAFTREVIEW_TEST_BINARY="$GITHUB_WORKSPACE/$(just --evaluate binary)" just test-lua
-            exit 0
-          fi
           for tag in $(cat "$RUNNER_TEMP/selected"); do
-            dir="$RUNNER_TEMP/cli-bin/$tag"
-            mkdir -p "$dir"
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern draftreview-aarch64-apple-darwin --dir "$dir"
-            chmod +x "$dir/draftreview-aarch64-apple-darwin"
-            DRAFTREVIEW_TEST_BINARY="$dir/draftreview-aarch64-apple-darwin" just test-lua
+            if [ "$tag" = checkout ]; then
+              just build
+              DRAFTREVIEW_TEST_BINARY="$GITHUB_WORKSPACE/$(just --evaluate binary)" just test-lua
+            else
+              dir="$RUNNER_TEMP/cli-bin/$tag"
+              mkdir -p "$dir"
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern draftreview-aarch64-apple-darwin --dir "$dir"
+              chmod +x "$dir/draftreview-aarch64-apple-darwin"
+              DRAFTREVIEW_TEST_BINARY="$dir/draftreview-aarch64-apple-darwin" just test-lua
+            fi
           done

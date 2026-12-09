@@ -19,12 +19,12 @@ expect() {
 }
 
 # 0.11.0 is outside the window; 0.10.0 sorts after 0.9.0 only with a version sort.
-expect "lowest and highest of protocol 1" 1 "$window" $'cli-v0.9.0\ncli-v0.10.0'
+expect "lowest and highest of protocol 1" 1 "$window" $'cli-v0.9.0\ncli-v0.10.0\ncheckout'
 # A single qualifying release is printed once, so the job runs it once.
-expect "single qualifying release" 2 "$window" "cli-v0.11.0"
-expect "no qualifying release" 3 "$window" ""
-expect "both protocols" 1,2 "$window" $'cli-v0.9.0\ncli-v0.11.0'
-expect "missing releases directory" 1 "$window/does-not-exist" ""
+expect "single qualifying release" 2 "$window" $'cli-v0.11.0\ncheckout'
+expect "no qualifying release" 3 "$window" "checkout"
+expect "both protocols" 1,2 "$window" $'cli-v0.9.0\ncli-v0.11.0\ncheckout'
+expect "missing releases directory" 1 "$window/does-not-exist" "checkout"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

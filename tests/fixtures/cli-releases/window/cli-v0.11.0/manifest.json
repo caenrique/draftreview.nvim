@@ -1,4 +1,5 @@
 {
-  "version": "0.11.0",
-  "protocols": {"2": 0}
+  "cli": "0.11.0",
+  "protocols": {"2": 0},
+  "store": "1.0"
 }
