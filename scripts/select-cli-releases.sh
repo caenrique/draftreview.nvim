@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Prints the CLI releases the plugin is tested against: the lowest and the
-# highest release whose manifest supports one of the given protocol majors.
+# Prints the CLI builds the plugin is tested against, one per line: the lowest
+# and the highest release whose manifest supports one of the given protocol
+# majors, then `checkout`, the build of the checkout itself. With no qualifying
+# release it prints only `checkout`.
 #
 # Usage: select-cli-releases.sh MAJORS RELEASES_DIR
 #   MAJORS        comma-separated protocol majors the plugin speaks, e.g. "1" or "1,2"
@@ -29,3 +31,4 @@ for dir in "$releases_dir"/*/; do
 done
 
 printf '%s' "$matching" | sort -V | sed -n '1p;$p' | uniq
+echo checkout

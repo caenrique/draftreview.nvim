@@ -31,10 +31,10 @@ Run `just` to list them.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request, on macOS arm64:
+`.github/workflows/ci.yml` runs on every push to a branch and on every pull request, on macOS arm64:
 
 - `check` runs `just check`.
 - `test-lua` runs `just test-lua` on Neovim 0.12 and on nightly.
-- `compat` runs `just test-lua` against each published `cli-v*` release that supports the plugin's protocol majors. With no such release, it runs against the checkout's build.
+- `compat` runs `just test-lua` against the oldest and the newest published `cli-v*` release in the protocol window, plus the checkout's own build.
 
 To block merges on these jobs, mark `check`, `test-lua (0.12)`, `test-lua (nightly)` and `compat` as required status checks in the branch protection settings.
