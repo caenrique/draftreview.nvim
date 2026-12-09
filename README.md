@@ -38,3 +38,25 @@ Run `just` to list them.
 - `compat` runs `just test-lua` against the oldest and the newest published `cli-v*` release in the protocol window, plus the checkout's own build.
 
 To block merges on these jobs, mark `check`, `test-lua (0.12)`, `test-lua (nightly)` and `compat` as required status checks in the branch protection settings.
+
+## Releases
+
+A tag releases one of the two. `cli-vX.Y.Z` releases the CLI; `vX.Y.Z` releases the plugin. Before anything is published, the release workflow checks that the version matches, that the changelog has a `## X.Y.Z` section, and that `CI` passed on the tagged commit. A failed check publishes nothing.
+
+A CLI release has these assets:
+
+- `draftreview-aarch64-apple-darwin` and `draftreview-x86_64-apple-darwin`: the CLI executables, one per architecture. Each is named `draftreview-<Rust target triple>`.
+- `manifest.json`: `{"cli", "protocols", "store"}`. The CLI version, the supported protocol majors with their highest minors, and the store schema. The numbers come from `cli/compat.json`.
+- `SHA256SUMS`: checksums of the two binaries and the manifest. Check a download with `shasum -a 256 -c --ignore-missing SHA256SUMS` in the download directory. `--ignore-missing` skips the assets you did not download.
+
+CLI releases are not marked Latest, so the plugin release keeps that badge.
+
+To release the CLI:
+
+1. Set the version in `cli/Cargo.toml` and `cli/Cargo.lock`, and add a `## X.Y.Z` section to `cli/CHANGELOG.md`.
+2. Push the branch and wait for `CI` to pass on that commit: `gh run list --workflow ci.yml --commit <sha>` shows it.
+3. `git tag cli-vX.Y.Z` and `git push origin cli-vX.Y.Z`.
+
+To release the plugin, follow the same steps with the `vX.Y.Z` tag and a `## X.Y.Z` section in `CHANGELOG.md`. The plugin has no version file: its version is the tag and that changelog section.
+
+Protocol and store numbers live in `cli/compat.json`. Edit them there, not in the manifest.
