@@ -27,10 +27,15 @@ test:
     cargo test
 
 # A run that stops before mini.test exits (a load error, a missing mini.nvim) must fail.
-# Run the Lua plugin tests (mini.test) headlessly.
+# Run the Lua plugin tests (mini.test) headlessly. DRAFTREVIEW_TEST_BINARY, when set,
+# is the CLI build the plugin is tested against, e.g. a released one.
 test-lua:
     nvim --headless --noplugin -i NONE -u scripts/minimal_init.lua \
       -c "lua MiniTest.run()" -c "cquit 1"
+
+# Run the shell tests of the scripts in scripts/.
+test-scripts:
+    scripts/test-select-cli-releases.sh
 
 # Needs lua-language-server and jq; tests/ is excluded, see .luarc.json.
 # Type-check the Lua code with LuaLS; exits non-zero on findings.
@@ -69,5 +74,6 @@ check-format:
     cd cli && cargo fmt --check
     stylua --check lua plugin tests scripts
 
-# Run every read-only check: formatting, lint, tests, LuaLS and the build. Never rewrites a file.
-check: check-format lint test test-lua check-lua build
+# Run every read-only check: formatting, lint, tests, script tests, LuaLS and the
+# build. Never rewrites a file.
+check: check-format lint test test-lua test-scripts check-lua build
