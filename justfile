@@ -36,6 +36,9 @@ test-lua:
 # Run the shell tests of the scripts in scripts/.
 test-scripts:
     scripts/test-select-cli-releases.sh
+    scripts/test-changelog-section.sh
+    scripts/test-cli-manifest.sh
+    scripts/test-check-release.sh
 
 # Needs lua-language-server and jq; tests/ is excluded, see .luarc.json.
 # Type-check the Lua code with LuaLS; exits non-zero on findings.
